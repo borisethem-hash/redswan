@@ -33,7 +33,9 @@ export function AboutTabs() {
           let n =
             t.href === "/about/news"
               ? pathname === "/about/news" || pathname.startsWith("/about/news/")
-              : pathname === t.href;
+              : t.href === "/about/careers"
+                ? pathname === "/about/careers" || pathname.startsWith("/about/careers/")
+                : pathname === t.href;
           return (
             <Link key={t.id} href={t.href} className={`sub-tab${n ? " active" : ""}`}>
               {t.label}

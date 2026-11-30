@@ -1,43 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useTurnstile } from "@/components/forms/Turnstile";
-import { ApiError, submitIntake } from "@/lib/intake";
+import { useMemo, useState } from "react";
+import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
-import { Button } from "@/components/ui/Button";
-
-export const OPEN_ROLES = [
-  {
-    id: "ria-rep",
-    title: "RIA Representative",
-    department: "Investment Advisory",
-    location: "Remote",
-    type: "Part-Time",
-    description:
-      "Provide investment advisory oversight, client portfolio review, and onboarding support for tokenized commercial real estate offerings.",
-    requirement: "Requires active FINRA Series 65 registration.",
-  },
-  {
-    id: "bd-rep",
-    title: "Broker Dealer Representative",
-    department: "Capital Markets & Distribution",
-    location: "Houston, TX (Office)",
-    type: "Full-Time",
-    description:
-      "Engage accredited investors and institutional sponsors across primary syndication, capital placement, and digital equity structures.",
-    requirement: "Requires active FINRA Series 7 (or equivalent) registration.",
-  },
-  {
-    id: "sfo",
-    title: "Senior Financial Officer",
-    department: "Executive & Finance",
-    location: "Remote",
-    type: "Part-Time",
-    description:
-      "Lead institutional financial modeling, accounting workflows, and reporting across platform issuing entities and SPV structures.",
-    requirement: "Demonstrated senior-level commercial real estate financial experience required.",
-  },
-];
+import { JobApplyModal } from "@/components/forms/JobApplyModal";
+import { DEPARTMENTS, JOBS, countByDepartment, filterJobs } from "@/lib/careers";
 
 export const CULTURE_POINTS = [
   {
@@ -54,69 +21,102 @@ export const CULTURE_POINTS = [
   },
 ];
 
+const GENERAL_ROLE = { id: "general_talent", title: "General talent submission" };
+
+function MetaLine({ job }) {
+  return (
+    <div
+      className="rs-mono"
+      style={{
+        fontSize: "10.5px",
+        letterSpacing: "0.08em",
+        textTransform: "uppercase",
+        color: "var(--rs-slate-400)",
+        display: "flex",
+        flexWrap: "wrap",
+        gap: "6px 10px",
+      }}
+    >
+      <span>{job.location}</span>
+      <span aria-hidden>·</span>
+      <span>{job.workplace}</span>
+      <span aria-hidden>·</span>
+      <span>{job.type}</span>
+      <span aria-hidden>·</span>
+      <span>{job.level}</span>
+    </div>
+  );
+}
+
+function JobCard({ job, onApply }) {
+  return (
+    <div
+      className="about-card"
+      style={{
+        padding: "22px 24px",
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "18px",
+      }}
+    >
+      <div style={{ flex: 1, minWidth: "min(260px, 100%)" }}>
+        <Link
+          href={`/about/careers/${job.id}`}
+          className="serif"
+          style={{ fontSize: "19px", display: "inline-block", margin: "0 0 8px", lineHeight: 1.2 }}
+        >
+          {job.title}
+        </Link>
+        <div style={{ marginBottom: "10px" }}>
+          <MetaLine job={job} />
+        </div>
+        <p style={{ fontSize: "13px", lineHeight: 1.6, color: "var(--rs-slate-500)", margin: 0, maxWidth: "70ch" }}>
+          {job.summary}
+        </p>
+      </div>
+      <div style={{ display: "flex", gap: "10px", flexShrink: 0 }}>
+        <Link
+          href={`/about/careers/${job.id}`}
+          className="pill pill-hair"
+          style={{ height: "40px", padding: "0 18px", fontSize: "12.5px", fontWeight: 500 }}
+        >
+          View role
+        </Link>
+        <button
+          type="button"
+          onClick={() => onApply({ id: job.id, title: job.title })}
+          className="pill pill-dark"
+          style={{ height: "40px", padding: "0 18px", fontSize: "12.5px", fontWeight: 500, border: "none" }}
+        >
+          Apply
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function CareersPage() {
-  let [e, t] = useState(false),
-    [n, r] = useState(false),
-    [i, a] = useState(null),
-    [o, s] = useState({
-      name: "",
-      email: "",
-      phone: "",
-      linkedin: "",
-    }),
-    [c, l] = useState(null),
-    [u, d] = useState(false),
-    [f, p] = useState(""),
-    m = useTurnstile(),
-    h = (e) => {
-      a(e);
-      t(true);
-      r(false);
-      s({
-        name: "",
-        email: "",
-        phone: "",
-        linkedin: "",
-      });
-      l(null);
-      p("");
-    },
-    g = async () => {
-      if (!o.name.trim() || !o.email.includes("@")) {
-        p("Name and a valid email are required.");
-        return;
-      }
-      let e = m.requireToken();
-      if (e) {
-        p(e);
-        return;
-      }
-      d(true);
-      p("");
-      try {
-        await submitIntake(
-          "career_application",
-          {
-            candidate_name: o.name.trim(),
-            candidate_email: o.email.trim(),
-            candidate_phone: o.phone.trim(),
-            linkedin_profile_url: o.linkedin.trim(),
-            target_position_id: i?.id ?? "general_talent",
-            target_position_title: i?.title ?? "General talent",
-          },
-          {
-            file: c,
-            captchaToken: m.token,
-          },
-        );
-        r(true);
-      } catch (e) {
-        m.reset();
-        p(e instanceof ApiError ? e.message : "Unable to submit application.");
-      } finally {
-        d(false);
-      }
-    };
+  const [query, setQuery] = useState("");
+  const [departmentId, setDepartmentId] = useState("all");
+  const [applyRole, setApplyRole] = useState(null);
+
+  const counts = useMemo(() => countByDepartment(), []);
+  const featured = useMemo(() => JOBS.filter((j) => j.featured), []);
+
+  const results = useMemo(() => filterJobs(JOBS, { query, departmentId }), [query, departmentId]);
+
+  // Group results by department, preserving the DEPARTMENTS order.
+  const grouped = useMemo(() => {
+    return DEPARTMENTS.map((dept) => ({
+      dept,
+      jobs: results.filter((j) => j.departmentId === dept.id),
+    })).filter((g) => g.jobs.length > 0);
+  }, [results]);
+
+  const isFiltering = query.trim() !== "" || departmentId !== "all";
+
   return (
     <>
       <PageHero
@@ -125,159 +125,203 @@ export function CareersPage() {
         eyebrow="Careers & Talent"
         title="Build the infrastructure of digital real estate."
         lede={
-          <p
-            style={{
-              fontSize: "15px",
-              lineHeight: 1.65,
-              color: "rgba(255,255,255,.78)",
-              margin: 0,
-              maxWidth: "56ch",
-            }}
-          >
+          <p style={{ fontSize: "15px", lineHeight: 1.65, color: "rgba(255,255,255,.78)", margin: 0, maxWidth: "56ch" }}>
             Join a team of commercial real estate leaders, securities compliance professionals, and technology builders
-            modernizing private capital markets.
+            modernizing private capital markets — with blockchain engineering at the core.
           </p>
         }
       />
-      <section
-        style={{
-          background: "var(--rs-white)",
-        }}
-      >
-        <div
-          className="content-wrap"
-          style={{
-            padding: "56px 48px 96px",
-          }}
-        >
+
+      <section style={{ background: "var(--rs-white)" }}>
+        <div className="content-wrap" style={{ padding: "56px 48px 96px" }}>
+          {/* Culture */}
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
               gap: "20px",
-              marginBottom: "48px",
+              marginBottom: "44px",
             }}
           >
-            {CULTURE_POINTS.map((e) => (
-              <article
-                key={e.title}
-                className="about-card"
-                style={{
-                  padding: "24px",
-                }}
-              >
-                <h3
-                  className="serif"
-                  style={{
-                    fontSize: "19px",
-                    margin: "0 0 10px",
-                  }}
-                >
-                  {e.title}
+            {CULTURE_POINTS.map((c) => (
+              <article key={c.title} className="about-card" style={{ padding: "24px" }}>
+                <h3 className="serif" style={{ fontSize: "19px", margin: "0 0 10px" }}>
+                  {c.title}
                 </h3>
-                <p
-                  style={{
-                    fontSize: "13.5px",
-                    lineHeight: 1.6,
-                    color: "var(--rs-slate-500)",
-                    margin: 0,
-                  }}
-                >
-                  {e.body}
-                </p>
+                <p style={{ fontSize: "13.5px", lineHeight: 1.6, color: "var(--rs-slate-500)", margin: 0 }}>{c.body}</p>
               </article>
             ))}
           </div>
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: "16px",
-            }}
-          >
-            {OPEN_ROLES.map((e) => (
+
+          {/* Featured blockchain roles — hidden while searching/filtering */}
+          {!isFiltering && featured.length > 0 && (
+            <div style={{ marginBottom: "44px" }}>
+              <div className="eyebrow" style={{ color: "var(--rs-red)", marginBottom: "16px" }}>
+                Featured · Blockchain Engineering
+              </div>
               <div
-                key={e.id}
-                className="about-card"
                 style={{
-                  padding: "24px 28px",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: "20px",
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+                  gap: "18px",
                 }}
               >
+                {featured.map((job) => (
+                  <Link
+                    key={job.id}
+                    href={`/about/careers/${job.id}`}
+                    className="about-card"
+                    style={{
+                      display: "block",
+                      padding: "24px",
+                      textDecoration: "none",
+                      background: "var(--rs-ink)",
+                      borderColor: "var(--rs-ink)",
+                      color: "#fff",
+                    }}
+                  >
+                    <div
+                      className="rs-mono"
+                      style={{
+                        fontSize: "10px",
+                        letterSpacing: "0.1em",
+                        textTransform: "uppercase",
+                        color: "var(--rs-red-light)",
+                        marginBottom: "10px",
+                      }}
+                    >
+                      {job.team}
+                    </div>
+                    <h3 className="serif" style={{ fontSize: "22px", margin: "0 0 10px", color: "#fff" }}>
+                      {job.title}
+                    </h3>
+                    <p
+                      style={{
+                        fontSize: "13px",
+                        lineHeight: 1.6,
+                        color: "rgba(255,255,255,.72)",
+                        margin: "0 0 14px",
+                      }}
+                    >
+                      {job.summary}
+                    </p>
+                    <span
+                      className="rs-mono"
+                      style={{ fontSize: "11px", color: "rgba(255,255,255,.85)", letterSpacing: "0.05em" }}
+                    >
+                      {job.location} · {job.workplace} · {job.type} →
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Search + section filter */}
+          <div style={{ marginBottom: "26px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
+              <div style={{ position: "relative", flex: 1, minWidth: "min(280px, 100%)" }}>
+                <input
+                  type="search"
+                  className="search-input"
+                  placeholder="Search roles, teams, locations…"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Search open roles"
+                  style={{ paddingLeft: "42px" }}
+                />
+                <span
+                  aria-hidden
+                  style={{
+                    position: "absolute",
+                    left: "16px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "var(--rs-slate-400)",
+                    fontSize: "15px",
+                  }}
+                >
+                  ⌕
+                </span>
+              </div>
+              <div
+                className="rs-mono"
+                style={{ fontSize: "12px", color: "var(--rs-slate-400)", whiteSpace: "nowrap" }}
+                aria-live="polite"
+              >
+                {results.length} {results.length === 1 ? "role" : "roles"}
+              </div>
+            </div>
+
+            <div className="scroll-row" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              <button
+                type="button"
+                className={`chip${departmentId === "all" ? " active" : ""}`}
+                onClick={() => setDepartmentId("all")}
+              >
+                All departments ({JOBS.length})
+              </button>
+              {DEPARTMENTS.map((dept) => (
+                <button
+                  key={dept.id}
+                  type="button"
+                  className={`chip${departmentId === dept.id ? " active" : ""}`}
+                  onClick={() => setDepartmentId(dept.id)}
+                >
+                  {dept.label} ({counts[dept.id] || 0})
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Grouped results */}
+          {grouped.length === 0 ? (
+            <div
+              className="about-card"
+              style={{ padding: "40px", textAlign: "center", color: "var(--rs-slate-500)" }}
+            >
+              <p style={{ margin: "0 0 6px", fontSize: "15px", color: "var(--rs-ink)" }}>No roles match your search.</p>
+              <p style={{ margin: 0, fontSize: "13px" }}>
+                Try a different term or clear the filters — or submit a general application below.
+              </p>
+            </div>
+          ) : (
+            grouped.map(({ dept, jobs }) => (
+              <section key={dept.id} style={{ marginBottom: "40px" }} aria-label={dept.label}>
                 <div
                   style={{
-                    flex: 1,
-                    minWidth: "min(240px, 100%)",
+                    display: "flex",
+                    alignItems: "baseline",
+                    justifyContent: "space-between",
+                    gap: "16px",
+                    paddingBottom: "12px",
+                    marginBottom: "16px",
+                    borderBottom: "1px solid var(--rs-slate-200)",
                   }}
                 >
-                  <h3
-                    className="serif"
-                    style={{
-                      fontSize: "20px",
-                      margin: "0 0 8px",
-                    }}
-                  >
-                    {e.title}
-                  </h3>
-                  <div
-                    className="rs-mono"
-                    style={{
-                      fontSize: "10.5px",
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      color: "var(--rs-slate-400)",
-                      marginBottom: "10px",
-                    }}
-                  >
-                    {e.department}
-                    {" · "}
-                    {e.location}
-                    {" · "}
-                    {e.type}
-                  </div>
-                  <p
-                    style={{
-                      fontSize: "13.5px",
-                      lineHeight: 1.6,
-                      color: "var(--rs-slate-500)",
-                      margin: "0 0 8px",
-                    }}
-                  >
-                    {e.description}
-                  </p>
-                  <p
-                    style={{
-                      fontSize: "12px",
-                      color: "var(--rs-slate-400)",
-                      margin: 0,
-                    }}
-                  >
-                    {e.requirement}
-                  </p>
+                  <h2 className="serif" style={{ fontSize: "22px", margin: 0 }}>
+                    {dept.label}
+                  </h2>
+                  <span className="rs-mono" style={{ fontSize: "11.5px", color: "var(--rs-slate-400)", whiteSpace: "nowrap" }}>
+                    {jobs.length} open
+                  </span>
                 </div>
-                <Button
-                  variant="dark"
-                  onClick={() => h(e)}
-                  style={{
-                    height: "44px",
-                    padding: "0 24px",
-                    fontSize: "13px",
-                    fontWeight: 500,
-                    flexShrink: 0,
-                  }}
-                >
-                  Apply for role
-                </Button>
-              </div>
-            ))}
-          </div>
+                <p style={{ fontSize: "13px", lineHeight: 1.6, color: "var(--rs-slate-500)", margin: "0 0 18px", maxWidth: "80ch" }}>
+                  {dept.blurb}
+                </p>
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                  {jobs.map((job) => (
+                    <JobCard key={job.id} job={job} onApply={setApplyRole} />
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
+
+          {/* General application */}
           <div
             style={{
-              marginTop: "40px",
+              marginTop: "8px",
               border: "1px dashed var(--rs-slate-300)",
               borderRadius: "16px",
               padding: "32px",
@@ -289,295 +333,28 @@ export function CareersPage() {
               background: "var(--rs-paper)",
             }}
           >
-            <div
-              style={{
-                maxWidth: "600px",
-              }}
-            >
-              <h3
-                className="serif"
-                style={{
-                  fontSize: "19px",
-                  lineHeight: 1.2,
-                  margin: "0 0 8px",
-                }}
-              >
+            <div style={{ maxWidth: "600px" }}>
+              <h3 className="serif" style={{ fontSize: "19px", lineHeight: 1.2, margin: "0 0 8px" }}>
                 Don't see your exact role?
               </h3>
-              <p
-                style={{
-                  fontSize: "13.5px",
-                  lineHeight: 1.6,
-                  color: "var(--rs-slate-500)",
-                  margin: 0,
-                }}
-              >
+              <p style={{ fontSize: "13.5px", lineHeight: 1.6, color: "var(--rs-slate-500)", margin: 0 }}>
                 RedSwan is always seeking institutional real estate underwriters, engineers, and FINRA licensed capital
                 markets specialists.
               </p>
             </div>
-            <Button
-              variant="light"
-              onClick={() =>
-                h({
-                  id: "general_talent",
-                  title: "General talent submission",
-                  department: "Talent",
-                  location: "Remote",
-                  type: "Open",
-                  description: "",
-                  requirement: "",
-                })
-              }
-              style={{
-                height: "44px",
-                padding: "0 24px",
-                fontSize: "13px",
-                fontWeight: 500,
-                flexShrink: 0,
-              }}
+            <button
+              type="button"
+              onClick={() => setApplyRole(GENERAL_ROLE)}
+              className="pill pill-light"
+              style={{ height: "44px", padding: "0 24px", fontSize: "13px", fontWeight: 500, flexShrink: 0 }}
             >
               Submit general application
-            </Button>
+            </button>
           </div>
         </div>
       </section>
-      {e && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="overlay-m"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 100,
-            background: "rgba(15,23,42,.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "24px",
-            overflowY: "auto",
-          }}
-          onClick={() => t(false)}
-        >
-          <div
-            className="pv-scroll card-pad-m"
-            style={{
-              background: "#fff",
-              borderRadius: "20px",
-              maxWidth: "480px",
-              width: "100%",
-              maxHeight: "calc(100dvh - 48px)",
-              overflowY: "auto",
-              overscrollBehavior: "contain",
-              padding: "32px",
-              boxShadow: "var(--shadow-md)",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {n ? (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "12px 0",
-                }}
-              >
-                <div
-                  style={{
-                    width: "52px",
-                    height: "52px",
-                    borderRadius: "50%",
-                    background: "rgba(16,163,74,.1)",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    margin: "0 auto 16px",
-                    color: "#10A34A",
-                    fontSize: "20px",
-                  }}
-                >
-                  ✓
-                </div>
-                <h3
-                  className="serif"
-                  style={{
-                    fontSize: "20px",
-                    margin: "0 0 8px",
-                  }}
-                >
-                  Application received.
-                </h3>
-                <p
-                  style={{
-                    fontSize: "13px",
-                    color: "var(--rs-slate-500)",
-                    margin: "0 0 20px",
-                  }}
-                >
-                  The talent team will follow up by email.
-                </p>
-                <Button
-                  variant="light"
-                  onClick={() => t(false)}
-                  style={{
-                    height: "42px",
-                    padding: "0 20px",
-                  }}
-                >
-                  Close
-                </Button>
-              </div>
-            ) : (
-              <>
-                <div
-                  className="rs-mono"
-                  style={{
-                    fontSize: "10.5px",
-                    fontWeight: 600,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                    color: "var(--rs-red)",
-                    marginBottom: "8px",
-                  }}
-                >
-                  {i?.title}
-                </div>
-                <h3
-                  className="serif"
-                  style={{
-                    fontSize: "21px",
-                    margin: "0 0 20px",
-                  }}
-                >
-                  Apply for this role.
-                </h3>
-                {[
-                  {
-                    id: "name",
-                    label: "Full name",
-                    type: "text",
-                  },
-                  {
-                    id: "email",
-                    label: "Email",
-                    type: "email",
-                  },
-                  {
-                    id: "phone",
-                    label: "Phone number",
-                    type: "tel",
-                  },
-                  {
-                    id: "linkedin",
-                    label: "LinkedIn profile URL",
-                    type: "text",
-                    placeholder: "https://linkedin.com/in/...",
-                  },
-                ].map((e) => (
-                  <div
-                    key={e.id}
-                    style={{
-                      marginBottom: "14px",
-                    }}
-                  >
-                    <label className="lab" htmlFor={`apply-${e.id}`}>
-                      {e.label}
-                    </label>
-                    <input
-                      id={`apply-${e.id}`}
-                      type={e.type}
-                      className="fld"
-                      placeholder={"placeholder" in e ? e.placeholder : undefined}
-                      value={o[e.id]}
-                      onChange={(t) =>
-                        s((n) => ({
-                          ...n,
-                          [e.id]: t.target.value,
-                        }))
-                      }
-                    />
-                  </div>
-                ))}
-                <div
-                  style={{
-                    marginBottom: "22px",
-                  }}
-                >
-                  <label className="lab">Resume / CV</label>
-                  <label
-                    style={{
-                      display: "block",
-                      border: "1.5px dashed #CFD0D4",
-                      borderRadius: "10px",
-                      padding: "18px",
-                      textAlign: "center",
-                      background: "var(--rs-paper)",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept=".pdf,.doc,.docx"
-                      style={{
-                        display: "none",
-                      }}
-                      onChange={(e) => l(e.target.files?.[0] ?? null)}
-                    />
-                    <span
-                      className="rs-mono"
-                      style={{
-                        fontSize: "12.5px",
-                        color: c ? "var(--rs-ink)" : "var(--rs-slate-500)",
-                      }}
-                    >
-                      {c?.name || "Click to attach a file (PDF, DOC)"}
-                    </span>
-                  </label>
-                </div>
-                <div
-                  style={{
-                    marginBottom: "16px",
-                  }}
-                >
-                  {m.field}
-                </div>
-                {f && (
-                  <p
-                    style={{
-                      fontSize: "13px",
-                      color: "var(--rs-red)",
-                      margin: "0 0 12px",
-                    }}
-                    role="alert"
-                  >
-                    {f}
-                  </p>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void g()}
-                  disabled={u || !m.ready}
-                  className="pill pill-dark"
-                  style={{
-                    width: "100%",
-                    height: "48px",
-                    justifyContent: "center",
-                    fontSize: "13.5px",
-                    border: "none",
-                    borderRadius: "999px",
-                    background: "var(--rs-ink)",
-                    color: "#fff",
-                    cursor: u ? "not-allowed" : "pointer",
-                    opacity: u ? 0.6 : 1,
-                  }}
-                >
-                  {u ? "Submitting…" : "Submit application"}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+
+      <JobApplyModal role={applyRole} onClose={() => setApplyRole(null)} />
     </>
   );
 }

@@ -1143,6 +1143,10 @@ textarea.fld {
   .stack-900 {
     grid-template-columns: 1fr !important;
   }
+  .careers-detail-grid {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
   .stack-900-gap {
     gap: 24px !important;
   }
