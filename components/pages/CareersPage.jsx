@@ -192,7 +192,7 @@ export function CareersPage() {
         lede={
           <p style={{ fontSize: "15px", lineHeight: 1.65, color: "rgba(255,255,255,.78)", margin: 0, maxWidth: "56ch" }}>
             Join a team of commercial real estate leaders, securities compliance professionals, and technology builders
-            modernizing private capital markets — with blockchain engineering at the core.
+            modernizing private capital markets. Blockchain engineering is at the core of what we build.
           </p>
         }
       />
@@ -248,8 +248,8 @@ export function CareersPage() {
             </h2>
             <p style={{ fontSize: "14.5px", lineHeight: 1.7, color: "var(--rs-slate-500)", margin: 0 }}>
               RedSwan sits at the intersection of institutional commercial real estate, regulated capital markets and
-              blockchain. The people who join us get to solve problems that don't have a playbook yet — and see their
-              work reach real sponsors and accredited investors.
+              blockchain. The people who join us get to solve problems that don't have a playbook yet, and see their work
+              reach real sponsors and accredited investors.
             </p>
           </div>
           <div
@@ -454,7 +454,7 @@ export function CareersPage() {
               <div className="about-card pv-rise" style={{ padding: "40px", textAlign: "center", color: "var(--rs-slate-500)" }}>
                 <p style={{ margin: "0 0 6px", fontSize: "15px", color: "var(--rs-ink)" }}>No roles match your search.</p>
                 <p style={{ margin: "0 0 18px", fontSize: "13px" }}>
-                  Try a different term or clear the filters — or submit a general application below.
+                  Try a different term or clear the filters, or submit a general application below.
                 </p>
                 <button
                   type="button"
