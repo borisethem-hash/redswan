@@ -190,7 +190,7 @@ export function EcosystemPage() {
     };
   return (
     <>
-      <section
+      <section data-hero
         style={{
           position: "relative",
           background: "#050814",

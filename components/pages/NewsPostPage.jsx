@@ -89,77 +89,79 @@ export function NewsPostPage({ post }) {
               padding: "clamp(28px,4vw,48px)",
             }}
           >
-            <div
-              className="rs-mono"
-              style={{
-                fontSize: "10px",
-                letterSpacing: "0.14em",
-                textTransform: "uppercase",
-                color: "var(--rs-red)",
-                marginBottom: "12px",
-              }}
-            >
-              {postSourceLabel(article)}
-              {article.published_at ? ` · ${formatPostDate(article.published_at)}` : ""}
-            </div>
-            <h1
-              className="serif"
-              style={{
-                fontSize: "clamp(28px,4vw,40px)",
-                lineHeight: 1.15,
-                margin: "0 0 14px",
-              }}
-            >
-              {article.title}
-            </h1>
-            <div
-              style={{
-                fontSize: "13px",
-                color: "var(--rs-slate-500)",
-                marginBottom: "22px",
-              }}
-            >
-              {article.author_name ? `By ${article.author_name}` : null}
-              {article.outlet ? (article.author_name ? ` · ${article.outlet}` : article.outlet) : null}
-            </div>
-            {(article.tags ?? []).length > 0 ? (
+            <header data-hero>
               <div
+                className="rs-mono"
                 style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "8px",
-                  marginBottom: "28px",
+                  fontSize: "10px",
+                  letterSpacing: "0.14em",
+                  textTransform: "uppercase",
+                  color: "var(--rs-red)",
+                  marginBottom: "12px",
                 }}
               >
-                {article.tags.map((e) => (
-                  <span
-                    key={e.id}
-                    className="rs-mono"
-                    style={{
-                      fontSize: "10px",
-                      letterSpacing: "0.08em",
-                      textTransform: "uppercase",
-                      color: "var(--rs-slate-500)",
-                      background: "var(--rs-slate-100)",
-                      borderRadius: "999px",
-                      padding: "5px 10px",
-                    }}
-                  >
-                    {e.name}
-                  </span>
-                ))}
+                {postSourceLabel(article)}
+                {article.published_at ? ` · ${formatPostDate(article.published_at)}` : ""}
               </div>
-            ) : null}
-            <PostImage
-              src={article.featured_image_url}
-              alt={article.title}
-              height="min(240px, 45vw)"
-              style={{
-                borderRadius: "14px",
-                marginBottom: "28px",
-              }}
-              priority={true}
-            />
+              <h1
+                className="serif"
+                style={{
+                  fontSize: "clamp(28px,4vw,40px)",
+                  lineHeight: 1.15,
+                  margin: "0 0 14px",
+                }}
+              >
+                {article.title}
+              </h1>
+              <div
+                style={{
+                  fontSize: "13px",
+                  color: "var(--rs-slate-500)",
+                  marginBottom: "22px",
+                }}
+              >
+                {article.author_name ? `By ${article.author_name}` : null}
+                {article.outlet ? (article.author_name ? ` · ${article.outlet}` : article.outlet) : null}
+              </div>
+              {(article.tags ?? []).length > 0 ? (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                    marginBottom: "28px",
+                  }}
+                >
+                  {article.tags.map((e) => (
+                    <span
+                      key={e.id}
+                      className="rs-mono"
+                      style={{
+                        fontSize: "10px",
+                        letterSpacing: "0.08em",
+                        textTransform: "uppercase",
+                        color: "var(--rs-slate-500)",
+                        background: "var(--rs-slate-100)",
+                        borderRadius: "999px",
+                        padding: "5px 10px",
+                      }}
+                    >
+                      {e.name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <PostImage
+                src={article.featured_image_url}
+                alt={article.title}
+                height="min(240px, 45vw)"
+                style={{
+                  borderRadius: "14px",
+                  marginBottom: "28px",
+                }}
+                priority={true}
+              />
+            </header>
             {isExternalOnly ? (
               <div
                 style={{

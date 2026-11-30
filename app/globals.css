@@ -1216,6 +1216,56 @@ textarea.fld {
 .faq-item[open] > summary ~ * {
   animation: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both pvRise;
 }
+/* Floating "Top" button (components/layout/BackToTop.jsx). Sits above the sticky
+   header (50) and About tabs (45) but under modals (100). */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  height: 44px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition:
+    opacity 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.3s,
+    border-color 0.2s ease-in-out,
+    background 0.2s ease-in-out,
+    color 0.2s ease-in-out;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+.back-to-top.is-visible:hover {
+  transform: translateY(-2px);
+}
+.back-to-top:focus-visible {
+  outline: 2px solid var(--rs-red);
+  outline-offset: 3px;
+}
+@media (width<=560px) {
+  .back-to-top {
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    height: 40px;
+    padding: 0 16px;
+  }
+}
+@media print {
+  .back-to-top {
+    display: none;
+  }
+}
 .pv-scroll::-webkit-scrollbar {
   width: 6px;
 }

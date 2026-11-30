@@ -1,4 +1,5 @@
 import "./globals.css";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { NoticeBanner } from "@/components/layout/NoticeBanner";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }) {
             <SiteHeader />
             {children}
             <SiteFooter />
+            <BackToTop />
           </div>
         </div>
       </body>

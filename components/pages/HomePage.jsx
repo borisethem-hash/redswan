@@ -78,7 +78,7 @@ export function HomePage({ offerings, announcements, news, offeringPhotos }) {
   const previewOffering = offerings.find((o) => o.slot === previewSlot);
   return (
     <>
-      <section
+      <section data-hero
         className="landing-hero"
         style={{
           position: "relative",

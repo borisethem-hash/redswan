@@ -100,36 +100,38 @@ export function ScheduleCallPage() {
           margin: "0 auto",
         }}
       >
-        <div
-          className="eyebrow"
-          style={{
-            marginBottom: "10px",
-          }}
-        >
-          Capital Markets & Investor Relations
-        </div>
-        <h1
-          className="serif"
-          style={{
-            fontSize: "clamp(26px,3vw,34px)",
-            lineHeight: 1.15,
-            color: "var(--rs-ink)",
-            margin: "0 0 12px",
-          }}
-        >
-          Schedule an investor call.
-        </h1>
-        <p
-          style={{
-            fontSize: "14.5px",
-            lineHeight: 1.65,
-            color: "var(--rs-slate-500)",
-            margin: "0 0 28px",
-            maxWidth: "58ch",
-          }}
-        >
-          Speak with RedSwan capital markets about marketplace access, accreditation, and active offerings.
-        </p>
+        <header data-hero>
+          <div
+            className="eyebrow"
+            style={{
+              marginBottom: "10px",
+            }}
+          >
+            Capital Markets & Investor Relations
+          </div>
+          <h1
+            className="serif"
+            style={{
+              fontSize: "clamp(26px,3vw,34px)",
+              lineHeight: 1.15,
+              color: "var(--rs-ink)",
+              margin: "0 0 12px",
+            }}
+          >
+            Schedule an investor call.
+          </h1>
+          <p
+            style={{
+              fontSize: "14.5px",
+              lineHeight: 1.65,
+              color: "var(--rs-slate-500)",
+              margin: "0 0 28px",
+              maxWidth: "58ch",
+            }}
+          >
+            Speak with RedSwan capital markets about marketplace access, accreditation, and active offerings.
+          </p>
+        </header>
         <div
           style={{
             background: "#fff",

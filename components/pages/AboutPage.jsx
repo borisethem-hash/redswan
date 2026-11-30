@@ -52,6 +52,7 @@ export function AboutPage() {
       }}
     >
       <div
+        data-hero
         style={{
           position: "absolute",
           top: 0,

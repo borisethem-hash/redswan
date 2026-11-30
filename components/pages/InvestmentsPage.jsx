@@ -61,7 +61,7 @@ export function InvestmentsPage({ offerings, offeringPhotos }) {
     previewOffering = offerings.find((e) => e.slot === previewSlot);
   return (
     <>
-      <section
+      <section data-hero
         style={{
           position: "relative",
           background: "#050814",

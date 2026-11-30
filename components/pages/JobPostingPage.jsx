@@ -64,7 +64,7 @@ export function JobPostingPage({ job }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Header */}
-      <section style={{ background: "var(--rs-ink)", color: "#fff" }}>
+      <section data-hero style={{ background: "var(--rs-ink)", color: "#fff" }}>
         <div className="content-wrap" style={{ padding: "40px 48px 44px" }}>
           <Link
             href="/about/careers"

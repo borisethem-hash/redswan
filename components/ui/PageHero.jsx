@@ -4,7 +4,7 @@ import { Photo } from "@/components/ui/Photo";
 
 export function PageHero({ variant, imageSrc, eyebrow, title, lede, imageHeight = 560, imageOpacity, children }) {
   return variant === "card-texture" ? (
-    <section
+    <section data-hero
       style={{
         background: "var(--rs-paper)",
       }}
@@ -81,7 +81,7 @@ export function PageHero({ variant, imageSrc, eyebrow, title, lede, imageHeight 
       </div>
     </section>
   ) : variant === "dark-photo" ? (
-    <section
+    <section data-hero
       style={{
         position: "relative",
         background: "var(--rs-ink)",
@@ -144,7 +144,7 @@ export function PageHero({ variant, imageSrc, eyebrow, title, lede, imageHeight 
       </div>
     </section>
   ) : (
-    <section
+    <section data-hero
       style={{
         position: "relative",
         background: "var(--rs-white)",
