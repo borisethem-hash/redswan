@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { JobApplyModal } from "@/components/forms/JobApplyModal";
-import { departmentLabel, relatedJobs } from "@/lib/careers";
+import { EEO_STATEMENT, departmentLabel, relatedJobs } from "@/lib/careers";
 
 function formatDate(iso) {
   try {
@@ -108,7 +108,7 @@ export function JobPostingPage({ job }) {
           className="content-wrap careers-detail-grid"
           style={{ padding: "48px 48px 88px", display: "grid", gridTemplateColumns: "minmax(0,1fr) 300px", gap: "48px", alignItems: "start" }}
         >
-          <div>
+          <div className="pv-rise">
             <p style={{ fontSize: "15px", lineHeight: 1.7, color: "var(--rs-slate-500)", margin: "0 0 28px" }}>{job.summary}</p>
             <Section title="What you'll do" items={job.responsibilities} />
             <Section title="What we're looking for" items={job.requirements} />
@@ -124,10 +124,23 @@ export function JobPostingPage({ job }) {
                 Apply for this role
               </button>
             </div>
+
+            <p
+              style={{
+                fontSize: "12px",
+                lineHeight: 1.7,
+                color: "var(--rs-slate-400)",
+                margin: "32px 0 0",
+                paddingTop: "20px",
+                borderTop: "1px solid var(--rs-slate-200)",
+              }}
+            >
+              {EEO_STATEMENT}
+            </p>
           </div>
 
           {/* Sidebar */}
-          <aside>
+          <aside className="pv-rise">
             <div className="about-card" style={{ padding: "24px", marginBottom: "20px" }}>
               <h2 className="serif" style={{ fontSize: "16px", margin: "0 0 10px" }}>
                 Role details

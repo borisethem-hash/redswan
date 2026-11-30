@@ -1200,6 +1200,22 @@ textarea.fld {
 .pv-rise {
   animation: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both pvRise;
 }
+.faq-item > summary {
+  list-style: none;
+}
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-mark {
+  display: inline-block;
+  transition: transform 0.2s ease-in-out;
+}
+.faq-item[open] .faq-mark {
+  transform: rotate(45deg);
+}
+.faq-item[open] > summary ~ * {
+  animation: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both pvRise;
+}
 .pv-scroll::-webkit-scrollbar {
   width: 6px;
 }

@@ -131,7 +131,7 @@ export function InvestmentsPage({ offerings, offeringPhotos }) {
                 fontWeight: 500,
               }}
             >
-              Create account to view terms
+              Schedule a call to view terms
             </Button>
           </div>
         </div>

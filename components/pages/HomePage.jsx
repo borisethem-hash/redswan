@@ -1116,7 +1116,7 @@ export function HomePage({ offerings, announcements, news, offeringPhotos }) {
                   fontWeight: 500,
                 }}
               >
-                Create account
+                Get portfolio updates
               </Button>
               <p
                 style={{
@@ -1126,8 +1126,7 @@ export function HomePage({ offerings, announcements, news, offeringPhotos }) {
                   margin: "14px 0 0",
                 }}
               >
-                A free account subscribes you to updates and gives you access to high level portfolio information.
-                Unsubscribe at any time.
+                Join the RedSwan list for portfolio updates and high-level offering information. Unsubscribe at any time.
               </p>
             </div>
           </div>
