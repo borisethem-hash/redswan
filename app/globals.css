@@ -1203,26 +1203,7 @@ textarea.fld {
   background: var(--rs-slate-300);
   border-radius: 999px;
 }
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .marquee-track,
-  .offer-card,
-  .card-media,
-  .pill,
-  .strategy-card,
-  .about-card,
-  .animate-pulse {
-    transition: none !important;
-    animation: none !important;
-  }
-  .offer-card:hover,
-  .strategy-card:hover,
-  .about-card:hover {
-    transform: none;
-  }
-}
+/* The original disabled these transitions/animations under prefers-reduced-motion; the clone always animates. */
 @property --tw-border-style {
   syntax: "*";
   inherits: false;

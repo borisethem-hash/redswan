@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { HeroVideo, usePageVisible, usePrefersReducedMotion } from "@/components/home/HeroVideo";
+import { HeroVideo, usePageVisible } from "@/components/home/HeroVideo";
 import { shuffle } from "@/lib/offerings";
 import { Button } from "@/components/ui/Button";
 import { Photo } from "@/components/ui/Photo";
@@ -66,7 +66,6 @@ export const HERO_SLIDES = [HERO_SLIDE];
 export function HomePage({ offerings, announcements, news, offeringPhotos }) {
   const router = useRouter();
   const pageVisible = usePageVisible();
-  const reducedMotion = usePrefersReducedMotion();
   const [previewSlot, setPreviewSlot] = useState(null);
   // The original picks three random offerings once they load on the client; do the same after mount.
   const [featured, setFeatured] = useState(null);
@@ -94,7 +93,8 @@ export function HomePage({ offerings, announcements, news, offeringPhotos }) {
             inset: 0,
           }}
         >
-          <HeroVideo slides={HERO_SLIDES} activeIndex={0} paused={!pageVisible || reducedMotion} />
+          {/* Plays regardless of the visitor's reduced-motion setting (the live site pauses it then). */}
+          <HeroVideo slides={HERO_SLIDES} activeIndex={0} paused={!pageVisible} />
         </div>
         <div
           style={{

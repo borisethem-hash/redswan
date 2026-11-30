@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
+import { sendIntakeEmail, mailerConfigured } from "@/lib/mailer";
 
 // Receives submissions from the contact, sponsor intake, ecosystem partner and careers forms.
-// Submissions are validated and logged. Connect a mail provider, CRM or database here to deliver them.
+// Submissions are validated, logged, and emailed to the team via SMTP (see lib/mailer.js).
+
+// nodemailer needs the Node.js runtime (not the Edge runtime).
+export const runtime = "nodejs";
 
 const TYPES = new Set(["public_contact", "property_submission", "partner_application", "career_application"]);
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -56,6 +60,26 @@ export async function POST(request) {
     received_at: new Date().toISOString(),
   };
   console.info("[intake] submission received", JSON.stringify(submission));
+
+  if (mailerConfigured()) {
+    try {
+      const attachments = [];
+      if (file) {
+        const content = Buffer.from(await file.arrayBuffer());
+        attachments.push({
+          filename: file.name || "attachment",
+          content,
+          contentType: file.type || undefined,
+        });
+      }
+      await sendIntakeEmail(submission, attachments);
+    } catch (err) {
+      console.error("[intake] failed to send notification email", err);
+      return fail("We received your details but could not notify the team. Please try again shortly.", 502);
+    }
+  } else {
+    console.warn("[intake] SMTP not configured; submission logged but no email sent.");
+  }
 
   return NextResponse.json({ success: true, message: "OK", data: { id: submission.id } });
 }

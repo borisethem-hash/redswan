@@ -60,7 +60,7 @@ export function HeroVideo({ slides, activeIndex, paused = false }) {
   });
 }
 
-// Both hooks start from server-safe defaults and sync with the browser after hydration.
+// Starts from a server-safe default and syncs with the browser after hydration.
 export function usePageVisible() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -70,18 +70,4 @@ export function usePageVisible() {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
   return visible;
-}
-
-export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-export function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia(REDUCED_MOTION_QUERY);
-    const update = () => setReduced(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return reduced;
 }
