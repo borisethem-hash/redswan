@@ -53,10 +53,11 @@ export function JobPostingPage({ job }) {
     title: job.title,
     description: job.summary,
     datePosted: job.postedAt,
-    employmentType: job.type,
+    // schema.org expects FULL_TIME / PART_TIME rather than the display label.
+    employmentType: job.type.toUpperCase().replace(/-/g, "_"),
     hiringOrganization: { "@type": "Organization", name: "RedSwan Digital Real Estate" },
-    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location } },
-    applicantLocationRequirements: { "@type": "Country", name: "US" },
+    // Every role is fully remote and open worldwide, so there is no office address or country restriction.
+    jobLocationType: "TELECOMMUTE",
   };
 
   return (

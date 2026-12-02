@@ -212,7 +212,7 @@ export function CareersPage() {
           {[
             { k: stats.roles, v: "Open roles" },
             { k: stats.departments, v: "Departments" },
-            { k: stats.locations, v: "Locations" },
+            { k: stats.locations, v: stats.locations === 1 ? "Location" : "Locations" },
             { k: "2–3 wks", v: "Typical process" },
           ].map((s) => (
             <div key={s.v} className="pv-rise">
