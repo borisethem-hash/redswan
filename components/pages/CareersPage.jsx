@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { PageHero } from "@/components/ui/PageHero";
 import { JobApplyModal } from "@/components/forms/JobApplyModal";
@@ -15,6 +15,7 @@ import {
   countByDepartment,
   distinctValues,
   filterJobs,
+  jobMetaParts,
   sortJobs,
 } from "@/lib/careers";
 
@@ -51,13 +52,12 @@ function MetaLine({ job }) {
         gap: "6px 10px",
       }}
     >
-      <span>{job.location}</span>
-      <span aria-hidden>·</span>
-      <span>{job.workplace}</span>
-      <span aria-hidden>·</span>
-      <span>{job.type}</span>
-      <span aria-hidden>·</span>
-      <span>{job.level}</span>
+      {jobMetaParts(job).map((part, i) => (
+        <Fragment key={part}>
+          {i > 0 && <span aria-hidden>·</span>}
+          <span>{part}</span>
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -210,8 +210,8 @@ export function CareersPage() {
           }}
         >
           {[
-            { k: stats.roles, v: "Open roles" },
-            { k: stats.departments, v: "Departments" },
+            { k: stats.roles, v: stats.roles === 1 ? "Open role" : "Open roles" },
+            { k: stats.departments, v: stats.departments === 1 ? "Department" : "Departments" },
             { k: stats.locations, v: stats.locations === 1 ? "Location" : "Locations" },
             { k: "2–3 wks", v: "Typical process" },
           ].map((s) => (
@@ -355,7 +355,7 @@ export function CareersPage() {
                       {job.summary}
                     </p>
                     <span className="rs-mono" style={{ fontSize: "11px", color: "rgba(255,255,255,.85)", letterSpacing: "0.05em" }}>
-                      {job.location} · {job.workplace} · {job.type} →
+                      {jobMetaParts(job).join(" · ")} →
                     </span>
                   </Link>
                 ))}
@@ -363,90 +363,92 @@ export function CareersPage() {
             </div>
           )}
 
-          {/* Search toolbar */}
-          <div className="about-card" style={{ padding: "22px 24px", marginBottom: "28px" }}>
-            {/* Keyword + sort */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "flex-end", marginBottom: "16px" }}>
-              <label style={{ display: "flex", flexDirection: "column", gap: "6px", flex: "1 1 280px", minWidth: 0 }}>
-                <span className="lab" style={{ marginBottom: 0 }}>
-                  Search
-                </span>
-                <div style={{ position: "relative" }}>
-                  <input
-                    type="search"
-                    className="search-input"
-                    placeholder="Search roles, teams, skills, locations…"
-                    value={filters.query}
-                    onChange={(e) => set({ query: e.target.value })}
-                    aria-label="Search open roles"
-                    style={{ paddingLeft: "42px" }}
-                  />
-                  <span
-                    aria-hidden
-                    style={{
-                      position: "absolute",
-                      left: "16px",
-                      top: "50%",
-                      transform: "translateY(-50%)",
-                      color: "var(--rs-slate-400)",
-                      fontSize: "15px",
-                    }}
-                  >
-                    ⌕
+          {/* Search toolbar — only useful when there is more than one role to narrow down */}
+          {JOBS.length > 1 && (
+            <div className="about-card" style={{ padding: "22px 24px", marginBottom: "28px" }}>
+              {/* Keyword + sort */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "flex-end", marginBottom: "16px" }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: "6px", flex: "1 1 280px", minWidth: 0 }}>
+                  <span className="lab" style={{ marginBottom: 0 }}>
+                    Search
                   </span>
-                </div>
-              </label>
-              <FacetSelect label="Sort by" value={filters.sort} onChange={(v) => set({ sort: v })} options={sortOptions} />
-            </div>
+                  <div style={{ position: "relative" }}>
+                    <input
+                      type="search"
+                      className="search-input"
+                      placeholder="Search roles, teams, skills, locations…"
+                      value={filters.query}
+                      onChange={(e) => set({ query: e.target.value })}
+                      aria-label="Search open roles"
+                      style={{ paddingLeft: "42px" }}
+                    />
+                    <span
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        left: "16px",
+                        top: "50%",
+                        transform: "translateY(-50%)",
+                        color: "var(--rs-slate-400)",
+                        fontSize: "15px",
+                      }}
+                    >
+                      ⌕
+                    </span>
+                  </div>
+                </label>
+                <FacetSelect label="Sort by" value={filters.sort} onChange={(v) => set({ sort: v })} options={sortOptions} />
+              </div>
 
-            {/* Facet selects */}
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "flex-end", marginBottom: "18px" }}>
-              <FacetSelect label="Employment type" value={filters.type} onChange={(v) => set({ type: v })} options={typeOptions} />
-              <FacetSelect label="Workplace" value={filters.workplace} onChange={(v) => set({ workplace: v })} options={workplaceOptions} />
-              <FacetSelect label="Experience level" value={filters.level} onChange={(v) => set({ level: v })} options={levelOptions} />
-            </div>
+              {/* Facet selects */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "14px", alignItems: "flex-end", marginBottom: "18px" }}>
+                <FacetSelect label="Employment type" value={filters.type} onChange={(v) => set({ type: v })} options={typeOptions} />
+                <FacetSelect label="Workplace" value={filters.workplace} onChange={(v) => set({ workplace: v })} options={workplaceOptions} />
+                <FacetSelect label="Experience level" value={filters.level} onChange={(v) => set({ level: v })} options={levelOptions} />
+              </div>
 
-            {/* Department chips */}
-            <span className="lab" style={{ marginBottom: "8px" }}>
-              Department
-            </span>
-            <div className="scroll-row" style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "16px" }}>
-              <button
-                type="button"
-                className={`chip${filters.departmentId === "all" ? " active" : ""}`}
-                onClick={() => set({ departmentId: "all" })}
-              >
-                All ({JOBS.length})
-              </button>
-              {DEPARTMENTS.map((dept) => (
-                <button
-                  key={dept.id}
-                  type="button"
-                  className={`chip${filters.departmentId === dept.id ? " active" : ""}`}
-                  onClick={() => set({ departmentId: dept.id })}
-                >
-                  {dept.label} ({counts[dept.id] || 0})
-                </button>
-              ))}
-            </div>
-
-            {/* Result count + clear */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
-              <span className="rs-mono" style={{ fontSize: "12px", color: "var(--rs-slate-400)" }} aria-live="polite">
-                {results.length} {results.length === 1 ? "role" : "roles"} found
+              {/* Department chips */}
+              <span className="lab" style={{ marginBottom: "8px" }}>
+                Department
               </span>
-              {isFiltering && (
+              <div className="scroll-row" style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "16px" }}>
                 <button
                   type="button"
-                  onClick={reset}
-                  className="pill pill-hair"
-                  style={{ height: "34px", padding: "0 16px", fontSize: "12px", fontWeight: 500 }}
+                  className={`chip${filters.departmentId === "all" ? " active" : ""}`}
+                  onClick={() => set({ departmentId: "all" })}
                 >
-                  Clear filters
+                  All ({JOBS.length})
                 </button>
-              )}
+                {DEPARTMENTS.filter((dept) => counts[dept.id]).map((dept) => (
+                  <button
+                    key={dept.id}
+                    type="button"
+                    className={`chip${filters.departmentId === dept.id ? " active" : ""}`}
+                    onClick={() => set({ departmentId: dept.id })}
+                  >
+                    {dept.label} ({counts[dept.id] || 0})
+                  </button>
+                ))}
+              </div>
+
+              {/* Result count + clear */}
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
+                <span className="rs-mono" style={{ fontSize: "12px", color: "var(--rs-slate-400)" }} aria-live="polite">
+                  {results.length} {results.length === 1 ? "role" : "roles"} found
+                </span>
+                {isFiltering && (
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="pill pill-hair"
+                    style={{ height: "34px", padding: "0 16px", fontSize: "12px", fontWeight: 500 }}
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Grouped results */}
           <div key={resultsKey}>
